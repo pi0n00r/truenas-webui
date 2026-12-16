@@ -14,10 +14,12 @@ import { take } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { RequiresRolesDirective } from 'app/directives/requires-roles/requires-roles.directive';
 import { Role } from 'app/enums/role.enum';
+import { isApiError, isErrorResponse } from 'app/helpers/api.helper';
 import { FormActionsComponent } from 'app/modules/forms/ix-forms/components/form-actions/form-actions.component';
+import { FormErrorHandlerService } from 'app/modules/forms/ix-forms/services/form-error-handler.service';
 import { IxFieldsetComponent } from 'app/modules/forms/ix-forms/components/ix-fieldset/ix-fieldset.component';
 import { IxTextareaComponent } from 'app/modules/forms/ix-forms/components/ix-textarea/ix-textarea.component';
-import { FormErrorHandlerService } from 'app/modules/forms/ix-forms/services/form-error-handler.service';
+import { DialogService } from 'app/modules/dialog/dialog.service';
 import { SlideInRef } from 'app/modules/slide-ins/slide-in-ref';
 import { ModalHeaderComponent } from 'app/modules/slide-ins/components/modal-header/modal-header.component';
 import { SnackbarService } from 'app/modules/snackbar/services/snackbar.service';
@@ -61,6 +63,7 @@ export class SupporterReceiptComponent implements OnDestroy {
     private snackbar: SnackbarService,
     private translate: TranslateService,
     private cdr: ChangeDetectorRef,
+    private dialog: DialogService,
     private errorHandler: FormErrorHandlerService,
     public slideInRef: SlideInRef<undefined, boolean>,
   ) {}
@@ -95,7 +98,17 @@ export class SupporterReceiptComponent implements OnDestroy {
         if (this.destroyed) {
           return;
         }
-        this.errorHandler.handleValidationErrors(error, this.form);
+        const reason = isErrorResponse(error) && isApiError(error.error.data)
+          ? error.error.data.reason
+          : '';
+        if (reason.startsWith('Invalid supporter receipt:') || reason.startsWith('Invalid supporter revocation:')) {
+          this.dialog.error({
+            title: this.translate.instant('Signed record rejected'),
+            message: this.translate.instant('The signed record could not be verified. Check the record and try again.'),
+          });
+        } else {
+          this.errorHandler.handleValidationErrors(error, this.form);
+        }
         this.cdr.markForCheck();
       },
     });
