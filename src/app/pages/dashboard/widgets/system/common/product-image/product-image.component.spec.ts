@@ -56,7 +56,7 @@ describe('ProductImageComponent', () => {
       const image = spectator.query('img');
 
       expect(image).toHaveId('M40');
-      expect(image).toHaveAttribute('src', 'assets/images/servers/M40.png');
+      expect(image).toHaveAttribute('src', 'assets/images/genasis-planet-genesis.png');
 
       expect(spectator.query('.product-image-text')).not.toHaveExactText('(Unsupported Hardware)');
 
@@ -79,7 +79,7 @@ describe('ProductImageComponent', () => {
       const image = spectator.query('img');
 
       expect(image).toHaveId('F60');
-      expect(image).toHaveAttribute('src', 'assets/images/servers/F60.png');
+      expect(image).toHaveAttribute('src', 'assets/images/genasis-planet-genesis.png');
 
       expect(spectator.query('.product-image-text')).not.toHaveExactText('(Unsupported Hardware)');
 

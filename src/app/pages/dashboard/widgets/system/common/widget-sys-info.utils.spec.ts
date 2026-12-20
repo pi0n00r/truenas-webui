@@ -50,19 +50,19 @@ describe('getProductImageSrc', () => {
   it('should return the correct image path for provided product', () => {
     expect(
       getProductImageSrc('TRUENAS-M40-HA'),
-    ).toBe('assets/images/servers/M40.png');
+    ).toBe('assets/images/genasis-planet-genesis.png');
     expect(
       getProductImageSrc('TRUENAS-MINI-R'),
-    ).toBe('assets/images/servers/MINI-R.png');
+    ).toBe('assets/images/genasis-planet-genesis.png');
     expect(
       getProductImageSrc('FREENAS-MINI-XL'),
-    ).toBe('assets/images/freenas_mini_xl_cropped.png');
+    ).toBe('assets/images/genasis-planet-genesis.png');
     expect(
       getProductImageSrc('TRUENAS-MINI-R'),
-    ).toBe('assets/images/servers/MINI-R.png');
+    ).toBe('assets/images/genasis-planet-genesis.png');
     expect(
       getProductImageSrc('FREENAS-MINI-XL'),
-    ).toBe('assets/images/freenas_mini_xl_cropped.png');
+    ).toBe('assets/images/genasis-planet-genesis.png');
   });
 
   it('returns null for missing product image', () => {

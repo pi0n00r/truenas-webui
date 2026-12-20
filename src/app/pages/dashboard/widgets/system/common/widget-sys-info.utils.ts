@@ -12,22 +12,11 @@ export function getServerProduct(systemProduct: string): string | undefined {
 }
 
 export function getProductImageSrc(systemProduct: string): string | null {
-  const getProductImageName = (productName: string): string | null => {
-    if (productName?.includes('MINI')) {
-      const getImage = Object.values(miniSeries).find(
-        (series) => series.images.includes(productName),
-      )?.pathImg;
-      return getImage || null;
-    }
-    const product = serverSeries.find((series) => productName?.includes(series));
-    return product ? `/servers/${product}.png` : null;
-  };
-
-  const imgName = getProductImageName(systemProduct);
-  if (!imgName) {
-    return null;
-  }
-  return 'assets/images' + (imgName.startsWith('/') ? imgName : ('/' + imgName));
+  const isKnownMini = Object.values(miniSeries).some(
+    (series) => series.images.includes(systemProduct),
+  );
+  const isKnownServer = serverSeries.some((series) => systemProduct?.includes(series));
+  return isKnownMini || isKnownServer ? 'assets/images/genasis-planet-genesis.png' : null;
 }
 
 export function getProductEnclosure(systemProduct: string): ProductEnclosure | null {

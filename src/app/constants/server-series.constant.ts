@@ -1,7 +1,11 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { EnclosureModel } from 'app/enums/enclosure-model.enum';
 
 interface MiniSeries {
-  pathImg: string;
   images: string[];
 }
 
@@ -62,7 +66,6 @@ export const serverSeries = [
 
 export const miniSeries: Record<string, MiniSeries> = {
   mini: {
-    pathImg: 'freenas_mini_cropped.png',
     images: [
       'FREENAS-MINI-2.0',
       'FREENAS-MINI-3.0-E',
@@ -72,7 +75,6 @@ export const miniSeries: Record<string, MiniSeries> = {
     ],
   },
   miniX: {
-    pathImg: 'freenas_mini_x_cropped.png',
     images: [
       'FREENAS-MINI-3.0-X',
       'FREENAS-MINI-3.0-X+',
@@ -81,7 +83,6 @@ export const miniSeries: Record<string, MiniSeries> = {
     ],
   },
   miniXL: {
-    pathImg: 'freenas_mini_xl_cropped.png',
     images: [
       'FREENAS-MINI-XL',
       'FREENAS-MINI-3.0-XL+',
@@ -89,7 +90,6 @@ export const miniSeries: Record<string, MiniSeries> = {
     ],
   },
   miniR: {
-    pathImg: 'servers/MINI-R.png',
     images: [
       'TRUENAS-MINI-R',
     ],
