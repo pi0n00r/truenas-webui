@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- AI-NOTICE:Schema-Version=0.1 | AI-NOTICE:License=GPL-3.0-only | AI-NOTICE:Project=genasis | AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui | SPDX-FileCopyrightText: iXsystems Inc. dba TrueNAS | SPDX-FileCopyrightText: 2026 Transcend Spectrum Inc. -->
 <svg id="ES102_Gen_1" data-name="ES102 Gen 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2808.8 1384.4">
   <defs>
     <style>
@@ -402,7 +403,7 @@
               </g>
             </g>
           </g>
-          <path dclass="tint-target" ="M171.8,94.9h87.3c-8.7,16.2-8.7,32.3,0,48.5h-87.3c8.7-16.2,8.7-32.3,0-48.5Z" style="fill: #181818; stroke: #000; stroke-linecap: round; stroke-linejoin: round; stroke-width: .2px;"/>
+          <path class="tint-target" d="M171.8,94.9h87.3c-8.7,16.2-8.7,32.3,0,48.5h-87.3c8.7-16.2,8.7-32.3,0-48.5Z" style="fill: #181818; stroke: #000; stroke-linecap: round; stroke-linejoin: round; stroke-width: .2px;"/>
         </g>
       </g>
       <g id="DRIVE_CAGE_2">
