@@ -74,5 +74,6 @@ describe('getProductEnclosure', () => {
   it('should return the correct product enclosure for provided product', () => {
     expect(getProductEnclosure('TRUENAS-M40-HA')).toBe('rackmount');
     expect(getProductEnclosure('FREENAS-MINI-XL')).toBe('tower');
+    expect(getProductEnclosure('TRUENAS-MINI-R')).toBe('rackmount');
   });
 });

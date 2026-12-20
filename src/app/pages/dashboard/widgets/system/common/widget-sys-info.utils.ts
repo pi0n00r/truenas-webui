@@ -23,6 +23,9 @@ export function getProductEnclosure(systemProduct: string): ProductEnclosure | n
   if (!systemProduct) {
     return null;
   }
+  if (systemProduct.includes('MINI-R')) {
+    return ProductEnclosure.Rackmount;
+  }
   if (systemProduct.includes('MINI')) {
     return ProductEnclosure.Tower;
   }
