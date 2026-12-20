@@ -130,7 +130,7 @@ describe('SubsystemPortsCardComponent', () => {
     });
 
     it('deletes a port association when delete icon is pressed', async () => {
-      const deleteIcon = await loader.getHarness(IxIconHarness.with({ name: 'phonelink-off' }));
+      const deleteIcon = await loader.getHarness(IxIconHarness.with({ name: 'phonelink_off' }));
       await deleteIcon.click();
 
       expect(spectator.inject(NvmeOfService).removePortAssociation).toHaveBeenCalledWith(subsystem, subsystem.ports[0]);
