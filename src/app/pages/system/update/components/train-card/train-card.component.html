@@ -14,23 +14,27 @@ AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
     </mat-spinner>
   }
   <form class="ix-form-container" [formGroup]="form">
-    <div class="train-card-row train-select-row">
-      <ix-select
-        *ixRequiresRoles="writeRoles"
-        formControlName="profile"
-        [label]="'Update profile' | translate"
-        [options]="profiles$"
-        [required]="true"
-      ></ix-select>
-    </div>
-    <div class="train-card-row">
-      <ix-checkbox
-        *ixRequiresRoles="requiredRoles"
-        formControlName="auto_check"
-        [label]="'Check for Updates Daily and Download if Available' | translate"
-        [tooltip]="'Check the update server daily for any updates on the chosen train. Automatically download an update if one is available. Click <i>APPLY PENDING UPDATE</i> to install the downloaded update.' | translate"
-      ></ix-checkbox>
-    </div>
+    @if (feedConfigured) {
+      <div class="train-card-row train-select-row">
+        <ix-select
+          *ixRequiresRoles="writeRoles"
+          formControlName="profile"
+          [label]="'Update profile' | translate"
+          [options]="profiles$"
+          [required]="true"
+        ></ix-select>
+      </div>
+      <div class="train-card-row">
+        <ix-checkbox
+          *ixRequiresRoles="requiredRoles"
+          formControlName="auto_check"
+          [label]="'Check for Updates Daily and Download if Available' | translate"
+          [tooltip]="'Check the update server daily for any updates on the chosen train. Automatically download an update if one is available. Click <i>APPLY PENDING UPDATE</i> to install the downloaded update.' | translate"
+        ></ix-checkbox>
+      </div>
+    } @else {
+      <p>{{ 'Automatic updates are not configured. Use Manual Update below.' | translate }}</p>
+    }
     @if (trains.length > 1) {
       <div class="train-card-row train-select-row">
         <ix-select

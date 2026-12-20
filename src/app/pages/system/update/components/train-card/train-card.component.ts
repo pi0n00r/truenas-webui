@@ -65,6 +65,7 @@ export class TrainCardComponent implements OnInit {
   private stateGeneration = 0;
   isUpdateRunning = false;
   checkable = false;
+  feedConfigured = true;
   singleDescription: string;
   trains: Option[] = [];
   profiles: Option[] = [];
@@ -114,6 +115,7 @@ export class TrainCardComponent implements OnInit {
       next: ([isAutoDownloadOn, trains, profile, profileChoices]) => {
         this.form.controls.auto_check.patchValue(isAutoDownloadOn, { emitEvent: false });
         this.confirmedProfile = profile;
+        this.feedConfigured = trains.feed_configured ?? true;
         this.form.controls.profile.patchValue(profile, { emitEvent: false });
         this.profiles = Object.entries(profileChoices).map(([value, choice]) => ({
           value,
@@ -269,6 +271,7 @@ export class TrainCardComponent implements OnInit {
   }
 
   private applyProfileTrains(trains: SystemUpdateTrains): void {
+    this.feedConfigured = trains.feed_configured ?? true;
     this.trains = Object.entries(trains.trains).map(([value, train]) => ({
       value,
       label: train.description,

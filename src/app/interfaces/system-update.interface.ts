@@ -34,6 +34,7 @@ export interface SystemUpdateChange {
 }
 
 export interface SystemUpdateTrains {
+  feed_configured?: boolean;
   current: string;
   selected: string;
   trains: Record<string, SystemUpdateTrain>;

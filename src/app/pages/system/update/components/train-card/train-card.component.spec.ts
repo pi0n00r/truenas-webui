@@ -71,6 +71,14 @@ describe('TrainCardComponent', () => {
   it('shows single train name', () => {
     expect(spectator.query('.single-train-name')).toHaveText('Current Train: some train - Some train description');
   });
+  it('shows manual-update guidance without automatic feed controls', () => {
+    spectator.component.feedConfigured = false;
+    spectator.detectChanges();
+
+    expect(spectator.query('ix-checkbox')).toBeNull();
+    expect(spectator.element.textContent).toContain('Automatic updates are not configured. Use Manual Update below.');
+  });
+
 
   it('calls "check" when Refresh button is pressed', async () => {
     const refreshButton = await loader.getHarness(MatButtonHarness.with({ selector: '[ixTest="refresh"]' }));
