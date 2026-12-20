@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatTooltip } from '@angular/material/tooltip';
 import { createComponentFactory, Spectator } from '@ngneat/spectator/jest';
@@ -28,7 +33,7 @@ describe('DatasetRolesCellComponent', () => {
   it('shows "System Dataset" when dataset is marked as system', async () => {
     await setupTest({ name: 'root/dataset' } as DatasetDetails, true);
 
-    expect(await ixIcon.getName()).toBe('ix-truenas-logo-mark');
+    expect(await ixIcon.getName()).toBe('ix-genasis-logo-mark');
     expect(spectator.query(MatTooltip)!.message).toBe('This dataset is used by the system');
   });
 

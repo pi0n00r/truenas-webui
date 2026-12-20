@@ -123,7 +123,7 @@ describe('SubsystemHostsCardComponent', () => {
     });
     const loader = TestbedHarnessEnvironment.loader(spectator.fixture);
 
-    const removeButton = await loader.getHarness(IxIconHarness.with({ name: 'mdi-link-variant-off' }));
+    const removeButton = await loader.getHarness(IxIconHarness.with({ name: 'phonelink-off' }));
     await removeButton.click();
 
     expect(spectator.inject(NvmeOfService).removeHostAssociation).toHaveBeenCalledWith(

@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
@@ -48,21 +53,21 @@ describe('TruenasLogoComponent', () => {
 
   it('community-edition: shows a logotype', async () => {
     const [mark, text] = icons;
-    expect(await mark.getName()).toBe('ix-truenas-logo-mark-color');
-    expect(await text.getName()).toBe('ix-truenas-logo-type-color');
+    expect(await mark.getName()).toBe('ix-genasis-logo-mark');
+    expect(await text.getName()).toBe('ix-genasis-logo-type');
   });
 
   it('community-edition: shows full logo in color', async () => {
     spectator.setInput('fullSize', true);
     icons = await loader.getAllHarnesses(IxIconHarness);
-    expect(await icons[0].getName()).toBe('ix-truenas-logo-ce-color');
+    expect(await icons[0].getName()).toBe('ix-genasis-logo');
   });
 
   it('community-edition: shows full logo in white', async () => {
     spectator.setInput('fullSize', true);
     spectator.setInput('color', 'white');
     icons = await loader.getAllHarnesses(IxIconHarness);
-    expect(await icons[0].getName()).toBe('ix-truenas-logo-ce');
+    expect(await icons[0].getName()).toBe('ix-genasis-logo');
   });
 
   it('enterprise: shows a logotype', async () => {
@@ -73,8 +78,8 @@ describe('TruenasLogoComponent', () => {
     store$.refreshState();
 
     const [mark, text] = icons;
-    expect(await mark.getName()).toBe('ix-truenas-logo-mark-color');
-    expect(await text.getName()).toBe('ix-truenas-logo-type-color');
+    expect(await mark.getName()).toBe('ix-genasis-logo-mark');
+    expect(await text.getName()).toBe('ix-genasis-logo-type');
   });
 
   it('enterprise: shows full logo in color', async () => {
@@ -86,7 +91,7 @@ describe('TruenasLogoComponent', () => {
     spectator.setInput('fullSize', true);
     icons = await loader.getAllHarnesses(IxIconHarness);
 
-    expect(await icons[0].getName()).toBe('ix-truenas-logo-enterprise-color');
+    expect(await icons[0].getName()).toBe('ix-genasis-logo');
   });
 
   it('enterprise: shows full logo in white', async () => {
@@ -99,21 +104,21 @@ describe('TruenasLogoComponent', () => {
     spectator.setInput('color', 'white');
     icons = await loader.getAllHarnesses(IxIconHarness);
 
-    expect(await icons[0].getName()).toBe('ix-truenas-logo-enterprise');
+    expect(await icons[0].getName()).toBe('ix-genasis-logo');
   });
 
   it('checks white color', async () => {
     spectator.setInput('color', 'white');
     const [mark, text] = icons;
     expect(icons).toHaveLength(2);
-    expect(await mark.getName()).toBe('ix-truenas-logo-mark');
-    expect(await text.getName()).toBe('ix-truenas-logo-type');
+    expect(await mark.getName()).toBe('ix-genasis-logo-mark');
+    expect(await text.getName()).toBe('ix-genasis-logo-type');
   });
 
   it('checks when logo text is hidden', async () => {
     spectator.setInput('hideText', true);
     icons = await loader.getAllHarnesses(IxIconHarness);
     expect(icons).toHaveLength(1);
-    expect(await icons[0].getName()).toBe('ix-truenas-logo-mark-color');
+    expect(await icons[0].getName()).toBe('ix-genasis-logo-mark');
   });
 });

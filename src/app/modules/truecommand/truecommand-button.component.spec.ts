@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 /* eslint-disable jest/no-conditional-expect */
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -72,7 +77,7 @@ describe('TruecommandButtonComponent', () => {
 
       it(`shows ${expectedButtonId} button with trueconnect icon`, () => {
         expect(spectator.query(expectedButtonId)).toBeVisible();
-        expect(spectator.query(`${expectedButtonId} [name="ix-truecommand-logo-mark"]`)).toBeVisible();
+        expect(spectator.query(`${expectedButtonId} [name="phonelink"]`)).toBeVisible();
       });
 
       it(`shows correct message when user clicks on the ${expectedButtonId} button`, () => {
@@ -120,7 +125,7 @@ describe('TruecommandButtonComponent', () => {
 
       it(`shows ${expectedButtonId} button with trueconnect icon`, () => {
         expect(spectator.query(expectedButtonId)).toBeVisible();
-        expect(spectator.query(`${expectedButtonId} [name="ix-truecommand-logo-mark"]`)).toBeVisible();
+        expect(spectator.query(`${expectedButtonId} [name="phonelink"]`)).toBeVisible();
       });
 
       it(`shows status modal when user clicks on the ${expectedButtonId} button`, () => {

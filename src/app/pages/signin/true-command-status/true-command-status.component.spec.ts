@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { createComponentFactory, Spectator } from '@ngneat/spectator/jest';
 import { mockCall, mockApi } from 'app/core/testing/utils/mock-api.utils';
 import { ApiService } from 'app/modules/websocket/api.service';
@@ -25,7 +30,7 @@ describe('TrueCommandStatusComponent', () => {
   });
 
   it('shows Managed by Truecommand status', () => {
-    expect(spectator.query('ix-icon')).toHaveAttribute('name', 'ix-truecommand-logo-mark-color');
+    expect(spectator.query('ix-icon')).toHaveAttribute('name', 'phonelink');
     expect(spectator.query('.truecommand-text')).toHaveExactText('Managed by TrueCommand');
   });
 });

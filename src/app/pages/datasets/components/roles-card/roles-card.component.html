@@ -1,3 +1,10 @@
+<!--
+AI-NOTICE:Schema-Version=0.1
+AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+AI-NOTICE:License=GPL-3.0-only
+AI-NOTICE:Project=genasis
+AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
+-->
 <mat-card class="card">
   <mat-card-header>
     <h3 mat-card-title>{{ 'Roles' | translate }}</h3>
@@ -23,7 +30,7 @@
     }
     @if (isSystemDataset()) {
       <div class="details-item">
-        <ix-icon class="icon" name="ix-truenas-logo-mark" [fullSize]="true"></ix-icon>
+        <ix-icon class="icon" name="ix-genasis-logo-mark" [fullSize]="true"></ix-icon>
         <div class="label">{{ 'System Dataset' | translate }}:</div>
         <div class="system-dataset value">
           {{ 'This dataset is used by the system' | translate }}

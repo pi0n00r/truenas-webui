@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Router } from '@angular/router';
@@ -31,7 +36,7 @@ describe('ProductImageComponent', () => {
       const icon = await loader.getHarness(IxIconHarness);
 
       expect(spectator.query('img')).not.toExist();
-      expect(await icon.getName()).toBe('ix-truenas-logo-mark');
+      expect(await icon.getName()).toBe('ix-genasis-logo-mark');
       expect(spectator.query('.product-image-text')).toHaveExactText('(Unsupported Hardware)');
     });
   });

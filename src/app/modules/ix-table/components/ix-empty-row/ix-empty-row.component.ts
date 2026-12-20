@@ -73,14 +73,14 @@ export class IxTableEmptyRowComponent implements AfterViewInit {
   }
 
   getIcon(): MarkedIcon {
-    let icon = iconMarker('ix-truenas-logo');
+    let icon = iconMarker('ix-genasis-logo');
     if (this.conf().icon) {
       icon = this.conf().icon;
     } else {
       const type = this.conf().type;
       switch (type) {
         case EmptyType.Loading:
-          icon = iconMarker('ix-truenas-logo');
+          icon = iconMarker('ix-genasis-logo');
           break;
         case EmptyType.FirstUse:
           icon = iconMarker('mdi-rocket');
