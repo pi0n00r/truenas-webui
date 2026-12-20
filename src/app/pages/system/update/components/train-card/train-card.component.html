@@ -43,18 +43,20 @@ AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
           [options]="trains$"
           [required]="true"
         ></ix-select>
-        <button
-          *ixRequiresRoles="requiredRoles"
-          mat-mini-fab
-          color="primary"
-          class="refresh-button"
-          matTooltip="Refresh"
-          ixTest="refresh"
-          [disabled]="!checkable || updatingProfile || (trainService.pendingTrainWrite$ | async) || isUpdateRunning"
-          (click)="refreshTrains()"
-        >
-          <ix-icon name="refresh"></ix-icon>
-        </button>
+        @if (feedConfigured) {
+          <button
+            *ixRequiresRoles="requiredRoles"
+            mat-mini-fab
+            color="primary"
+            class="refresh-button"
+            matTooltip="Refresh"
+            ixTest="refresh"
+            [disabled]="!checkable || updatingProfile || (trainService.pendingTrainWrite$ | async) || isUpdateRunning"
+            (click)="refreshTrains()"
+          >
+            <ix-icon name="refresh"></ix-icon>
+          </button>
+        }
       </div>
     } @else {
       <div class="train-card-row train-select-row">
@@ -64,17 +66,19 @@ AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
             <span>- {{ singleDescription }}</span>
           }
         </div>
-        <button
-          mat-mini-fab
-          color="primary"
-          class="single-train-refresh-button"
-          ixTest="refresh"
-          [matTooltip]="'Refresh' | translate"
-          [disabled]="!checkable || updatingProfile || (trainService.pendingTrainWrite$ | async) || isUpdateRunning"
-          (click)="refreshTrains()"
-        >
-          <ix-icon name="refresh"></ix-icon>
-        </button>
+        @if (feedConfigured) {
+          <button
+            mat-mini-fab
+            color="primary"
+            class="single-train-refresh-button"
+            ixTest="refresh"
+            [matTooltip]="'Refresh' | translate"
+            [disabled]="!checkable || updatingProfile || (trainService.pendingTrainWrite$ | async) || isUpdateRunning"
+            (click)="refreshTrains()"
+          >
+            <ix-icon name="refresh"></ix-icon>
+          </button>
+        }
       </div>
     }
 

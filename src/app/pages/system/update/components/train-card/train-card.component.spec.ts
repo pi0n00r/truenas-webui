@@ -76,6 +76,7 @@ describe('TrainCardComponent', () => {
     spectator.detectChanges();
 
     expect(spectator.query('ix-checkbox')).toBeNull();
+    expect(spectator.query('[ixTest="refresh"]')).toBeNull();
     expect(spectator.element.textContent).toContain('Automatic updates are not configured. Use Manual Update below.');
   });
 

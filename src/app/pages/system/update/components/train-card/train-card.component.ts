@@ -129,7 +129,7 @@ export class TrainCardComponent implements OnInit {
         this.trainService.trainValue$.next(this.lastTrainValue);
         this.trainService.selectedTrain$.next(trains.selected);
 
-        if (isAutoDownloadOn) {
+        if (isAutoDownloadOn && this.feedConfigured) {
           this.trainService.check();
         }
 
@@ -215,7 +215,9 @@ export class TrainCardComponent implements OnInit {
             next: (trains) => {
               this.applyProfileTrains(trains);
               this.finishProfileUpdate();
-              this.trainService.check();
+              if (this.feedConfigured) {
+                this.trainService.check();
+              }
             },
             error: (error: unknown) => {
               // The profile was saved; retain it and let Refresh retry the train lookup.
@@ -260,7 +262,9 @@ export class TrainCardComponent implements OnInit {
           return;
         }
         this.applyProfileTrains(trains);
-        this.trainService.check();
+        if (this.feedConfigured) {
+          this.trainService.check();
+        }
       },
       error: (error: unknown) => {
         if (request === this.stateGeneration) {
