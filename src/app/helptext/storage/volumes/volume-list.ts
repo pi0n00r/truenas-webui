@@ -37,8 +37,8 @@ the system dataset transfers back to the TrueNAS operating system device.'),
       unable to re-mount data from the exported pool.'),
     },
     cascade: {
-      label: T('Delete saved configurations from TrueNAS?'),
-      tooltip: T('Delete all TrueNAS configurations that depend on the exported pool. Impacted configurations\
+      label: T('Delete saved configurations from geNASis?'),
+      tooltip: T('Delete all geNASis configurations that depend on the exported pool. Impacted configurations\
        may include services (listed above if applicable), applications, shares, and scheduled data protection tasks.'),
     },
     enterName: T('Enter <strong>{pool}</strong> below to confirm'),
@@ -62,7 +62,7 @@ the system dataset transfers back to the TrueNAS operating system device.'),
   },
 
   pool_options_dialog: {
-    autotrim_tooltip: T('Enable for TrueNAS to periodically review data blocks and identify\
+    autotrim_tooltip: T('Enable for geNASis to periodically review data blocks and identify\
  empty blocks, or obsolete blocks that can be deleted. Unset to use dirty block\
  overwrites (default).'),
   },
