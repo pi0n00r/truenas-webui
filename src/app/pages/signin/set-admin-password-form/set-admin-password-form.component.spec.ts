@@ -1,3 +1,8 @@
+// AI-NOTICE:Schema-Version=0.1
+// AI-NOTICE:Copyright-Holder=Transcend Spectrum Inc.
+// AI-NOTICE:License=GPL-3.0-only
+// AI-NOTICE:Project=genasis
+// AI-NOTICE:Repository=https://github.com/pi0n00r/truenas-webui
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -47,10 +52,10 @@ describe('SetAdminPasswordFormComponent', () => {
     form = await loader.getHarness(IxFormHarness);
   });
 
-  it('shows truenas_admin in readonly Username field', async () => {
+  it('shows genasis_admin in readonly Username field', async () => {
     const username = await form.getControl('Username') as IxInputHarness;
 
-    expect(await username.getValue()).toBe('truenas_admin');
+    expect(await username.getValue()).toBe('genasis_admin');
     expect(await username.isReadonly()).toBe(true);
   });
 
@@ -64,9 +69,9 @@ describe('SetAdminPasswordFormComponent', () => {
     await submitButton.click();
 
     const api = spectator.inject(ApiService);
-    expect(api.call).toHaveBeenCalledWith('user.setup_local_administrator', ['truenas_admin', '12345678']);
+    expect(api.call).toHaveBeenCalledWith('user.setup_local_administrator', ['genasis_admin', '12345678']);
     const authService = spectator.inject(AuthService);
-    expect(authService.login).toHaveBeenCalledWith('truenas_admin', '12345678');
+    expect(authService.login).toHaveBeenCalledWith('genasis_admin', '12345678');
 
     const signinStore = spectator.inject(SigninStore);
     expect(signinStore.setLoadingState).toHaveBeenCalledWith(true);
