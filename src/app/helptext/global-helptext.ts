@@ -10,7 +10,7 @@ export const helptextGlobal = {
   dockerhost: T('Docker Host'),
 
   Ctrlr: T('geNASis controller'),
-  sysUpdateMessage: T('A system update is in progress. It might have been launched in another window or by an external source like TrueCommand.'),
+  sysUpdateMessage: T('A system update is in progress. It might have been launched in another window or by a remote management client.'),
   sysUpdateMessagePt2: T('This system will restart when the update completes.'),
 
   human_readable: {
