@@ -4,6 +4,7 @@
 import { marker as T } from '@biesbjerg/ngx-translate-extract-marker';
 import { AlertClassName } from 'app/enums/alert-class-name.enum';
 import { AlertLink } from 'app/modules/alerts/services/alert-link.interface';
+import { availableAppsElements } from 'app/pages/apps/components/available-apps/available-apps.elements';
 import { installedAppsElements } from 'app/pages/apps/components/installed-apps/installed-apps.elements';
 import {
   certificateListElements,
@@ -37,6 +38,13 @@ interface SupportedLink {
 }
 
 export const supportedLinks: SupportedLink[] = [
+  {
+    link: {
+      label: T('Review Nextcloud 34 in Applications'),
+      route: availableAppsElements.anchorRouterLink,
+    },
+    classes: [AlertClassName.Nextcloud34Suggestion],
+  },
   {
     link: {
       label: T('Go to Applications'),
