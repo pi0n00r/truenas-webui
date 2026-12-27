@@ -40,7 +40,9 @@ export class CloudCredentialsSelectComponent extends IxSelectWithNewOption {
       map((options) => {
         const filterByProviders = this.filterByProviders();
         if (filterByProviders) {
-          options = options.filter((option) => filterByProviders.includes(option.provider.type));
+          options = options
+            .filter((option) => filterByProviders.includes(option.provider.type))
+            .sort((left, right) => filterByProviders.indexOf(left.provider.type) - filterByProviders.indexOf(right.provider.type));
         }
         return options.map((option) => {
           return { label: `${option.name} (${cloudSyncProviderNameMap.get(option.provider.type)})`, value: option.id };

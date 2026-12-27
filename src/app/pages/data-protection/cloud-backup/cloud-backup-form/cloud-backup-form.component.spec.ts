@@ -32,6 +32,16 @@ import { CloudCredentialService } from 'app/services/cloud-credential.service';
 import { FilesystemService } from 'app/services/filesystem.service';
 
 describe('CloudBackupFormComponent', () => {
+  const b2Creds = {
+    id: 3,
+    name: 'B2',
+    provider: {
+      type: CloudSyncProviderName.BackblazeB2,
+      account: 'key-id',
+      key: 'application-key',
+    },
+  };
+
   const storjCreds = {
     id: 2,
     name: 'Storj',
@@ -108,7 +118,7 @@ describe('CloudBackupFormComponent', () => {
         components$: of([]),
       }),
       mockProvider(CloudCredentialService, {
-        getCloudSyncCredentials: jest.fn(() => of([googlePhotosCreds, storjCreds])),
+        getCloudSyncCredentials: jest.fn(() => of([googlePhotosCreds, storjCreds, b2Creds])),
         getProviders: jest.fn(() => of([storjProvider, googlePhotosProvider])),
         getBuckets: jest.fn(() => of([{ Name: 'bucket1', Path: 'path_to_bucket1', Enabled: true }])),
       }),
@@ -180,6 +190,34 @@ describe('CloudBackupFormComponent', () => {
         transfer_setting: CloudsyncTransferSetting.Default,
       }]);
       expect(slideInRef.close).toHaveBeenCalledWith({ response: existingTask, error: null });
+    });
+
+    it('uses a Backblaze B2 S3 endpoint for a Restic repository', async () => {
+      const form = await loader.getHarness(IxFormHarness);
+      await form.fillForm({
+        'Source Path': '/mnt/my pool 2',
+        Name: 'B2 Cloud Backup',
+        Password: 'repository-password',
+        Credentials: 'B2 (Backblaze B2)',
+        'Backblaze B2 S3 Endpoint': 's3.us-west-004.backblazeb2.com',
+        'Keep Last': 3,
+        Folder: 'restic/nas',
+        'Existing B2 Bucket Name': 'private-bucket',
+      });
+
+      const saveButton = await loader.getHarness(MatButtonHarness.with({ text: 'Save' }));
+      await saveButton.click();
+
+      expect(spectator.inject(ApiService).call).toHaveBeenLastCalledWith('cloud_backup.create', [
+        expect.objectContaining({
+          credentials: 3,
+          attributes: {
+            bucket: 'private-bucket',
+            folder: 'restic/nas',
+            s3_endpoint: 's3.us-west-004.backblazeb2.com',
+          },
+        }),
+      ]);
     });
 
     it('adds a new cloud backup task when new form is saved', async () => {

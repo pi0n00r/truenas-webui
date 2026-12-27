@@ -26,9 +26,25 @@
             formControlName="credentials"
             [label]="helptext.credentials_placeholder | translate"
             [tooltip]="helptext.credentials_tooltip | translate"
-            [filterByProviders]="[CloudSyncProviderName.Storj]"
+            [filterByProviders]="[CloudSyncProviderName.BackblazeB2, CloudSyncProviderName.Storj]"
             [required]="true"
           ></ix-cloud-credentials-select>
+          @if (isB2Credential) {
+            <ix-input
+              formControlName="s3_endpoint"
+              [label]="helptext.s3_endpoint_placeholder | translate"
+              [tooltip]="helptext.s3_endpoint_tooltip | translate"
+              [required]="true"
+            ></ix-input>
+          }
+          @if (isB2Credential) {
+            <ix-input
+              formControlName="bucket_input"
+              [label]="helptext.existing_b2_bucket_placeholder | translate"
+              [tooltip]="helptext.existing_b2_bucket_tooltip | translate"
+              [required]="true"
+            ></ix-input>
+          }
           @if (form.controls.bucket.enabled) {
             <ix-select
               formControlName="bucket"
@@ -38,7 +54,7 @@
               [required]="true"
             ></ix-select>
           }
-          @if (form.controls.bucket_input.enabled) {
+          @if (!isB2Credential && form.controls.bucket_input.enabled) {
             <ix-input
               formControlName="bucket_input"
               [label]="helptext.bucket_input_placeholder | translate"
@@ -47,7 +63,7 @@
             ></ix-input>
           }
           @if (form.controls.folder.enabled) {
-            @if (isNewBucketOptionSelected) {
+            @if (isNewBucketOptionSelected || isB2Credential) {
               <ix-input
                 formControlName="folder"
                 [label]="helptext.folder_placeholder | translate"

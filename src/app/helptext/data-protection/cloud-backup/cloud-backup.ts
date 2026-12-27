@@ -18,6 +18,12 @@ export const helptextCloudBackup = {
   credentials_placeholder: T('Credentials'),
   credentials_tooltip: T('Select the cloud storage provider credentials from the list of available Cloud Credentials.'),
 
+  s3_endpoint_placeholder: T('Backblaze B2 S3 Endpoint'),
+  s3_endpoint_tooltip: T('Use the S3 endpoint shown in the Backblaze bucket details, such as s3.us-west-004.backblazeb2.com. The repository password is separate from the B2 application key.'),
+
+  existing_b2_bucket_placeholder: T('Existing B2 Bucket Name'),
+  existing_b2_bucket_tooltip: T('Enter an existing private bucket. A bucket-scoped application key does not need permission to list every bucket.'),
+
   bucket_placeholder: T('Bucket'),
   bucket_tooltip: T('Select the bucket to store the backup data.'),
 
@@ -29,7 +35,7 @@ export const helptextCloudBackup = {
   bucket_input_tooltip: T('Enter the name of the new bucket. Only lowercase letters, numbers, and hyphens are allowed.'),
 
   folder_placeholder: T('Folder'),
-  folder_tooltip: T('Select the folder to store the backup data.'),
+  folder_tooltip: T('Select or enter a distinct repository folder within the bucket. Do not reuse an existing Cloud Sync destination.'),
 
   name_placeholder: T('Name'),
   name_tooltip: T('Enter a name of the Cloud Backup Task.'),

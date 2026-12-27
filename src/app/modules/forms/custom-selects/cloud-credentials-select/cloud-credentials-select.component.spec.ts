@@ -41,6 +41,8 @@ describe('CloudCredentialsSelectComponent', () => {
       { id: '1', name: 'AWS S3', provider: { type: CloudSyncProviderName.AmazonS3 } },
       { id: '2', name: 'Dropbox', provider: { type: CloudSyncProviderName.Dropbox } },
       { id: '2', name: 'Drive', provider: { type: CloudSyncProviderName.GoogleDrive } },
+      { id: '3', name: 'Storj', provider: { type: CloudSyncProviderName.Storj } },
+      { id: '4', name: 'B2', provider: { type: CloudSyncProviderName.BackblazeB2 } },
     ])),
   };
 
@@ -74,7 +76,26 @@ describe('CloudCredentialsSelectComponent', () => {
         'AWS S3 (Amazon S3)',
         'Dropbox (Dropbox)',
         'Drive (Google Drive)',
+        'Storj (Storj)',
+        'B2 (Backblaze B2)',
       ]);
+    });
+  });
+
+  describe('filter by providers is ordered', () => {
+    it('puts Backblaze B2 before Storj', async () => {
+      spectator = createHost(host, {
+        hostProps: {
+          ...defaultHostProps,
+          filterByProviders: [CloudSyncProviderName.BackblazeB2, CloudSyncProviderName.Storj],
+        },
+      });
+      loader = TestbedHarnessEnvironment.loader(spectator.fixture);
+      const select = await (await loader.getHarness(IxSelectHarness)).getSelectHarness();
+      await select.open();
+      const options = await select.getOptions();
+      const labels = await parallel(() => options.map((option) => option.getText()));
+      expect(labels).toEqual(['--', 'Add New', 'B2 (Backblaze B2)', 'Storj (Storj)']);
     });
   });
 

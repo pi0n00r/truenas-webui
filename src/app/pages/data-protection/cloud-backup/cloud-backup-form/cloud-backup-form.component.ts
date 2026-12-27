@@ -117,6 +117,7 @@ export class CloudBackupFormComponent implements OnInit {
     folder: ['', [Validators.required]],
     bucket: ['', [Validators.required]],
     bucket_input: ['', [Validators.required]],
+    s3_endpoint: [''],
   });
 
   isLoading = false;
@@ -136,6 +137,8 @@ export class CloudBackupFormComponent implements OnInit {
   readonly newOption = newOption;
   protected readonly requiredRoles = [Role.CloudBackupWrite];
   protected readonly CloudSyncProviderName = CloudSyncProviderName;
+  protected isB2Credential = false;
+  private credentialProviders = new Map<number, CloudSyncProviderName>();
 
   readonly helptext = helptextCloudBackup;
 
@@ -256,6 +259,9 @@ export class CloudBackupFormComponent implements OnInit {
       credentials: editingTask.credentials.id,
       folder: editingTask.attributes.folder as string,
       bucket: editingTask.attributes.bucket === newOption ? '' : editingTask.attributes.bucket as string || '',
+      bucket_input: editingTask.credentials.provider.type === CloudSyncProviderName.BackblazeB2
+        ? editingTask.attributes.bucket as string : '',
+      s3_endpoint: editingTask.attributes.s3_endpoint as string || '',
     });
   }
 
@@ -289,24 +295,59 @@ export class CloudBackupFormComponent implements OnInit {
   }
 
   private listenForCredentialsChanges(): void {
+    this.cloudCredentialService.getCloudSyncCredentials()
+      .pipe(untilDestroyed(this))
+      .subscribe((credentials) => {
+        this.credentialProviders = new Map();
+        for (const credential of credentials) {
+          this.credentialProviders.set(credential.id, credential.provider.type);
+        }
+        this.updateSelectedProvider();
+      });
+
     this.form.controls.credentials.valueChanges
       .pipe(untilDestroyed(this))
       .subscribe((credentialId) => {
+        this.updateSelectedProvider();
         if (credentialId !== this.editingTask?.credentials?.id) {
           this.form.controls.bucket.patchValue('');
+          this.form.controls.bucket_input.patchValue('');
         }
 
         this.form.controls.bucket_input.disable();
 
         if (credentialId) {
           this.form.controls.folder.enable();
-          this.form.controls.bucket.enable();
-          this.loadBucketOptions(credentialId);
+          if (this.isB2Credential) {
+            this.form.controls.bucket.disable();
+            this.form.controls.bucket_input.enable();
+          } else {
+            this.form.controls.bucket.enable();
+            this.loadBucketOptions(credentialId);
+          }
         } else {
           this.form.controls.folder.disable();
           this.form.controls.bucket.disable();
         }
       });
+  }
+
+  private updateSelectedProvider(): void {
+    const credentialId = this.form.controls.credentials.value;
+    const provider = this.credentialProviders.get(credentialId)
+      ?? (credentialId === this.editingTask?.credentials.id ? this.editingTask.credentials.provider.type : undefined);
+    this.isB2Credential = provider === CloudSyncProviderName.BackblazeB2;
+    const endpoint = this.form.controls.s3_endpoint;
+    if (this.isB2Credential) {
+      endpoint.setValidators([
+        Validators.required,
+        Validators.pattern(/^(https:\/\/)?s3\.[a-z0-9]+(?:-[a-z0-9]+)*\.backblazeb2\.com$/i),
+      ]);
+    } else {
+      endpoint.clearValidators();
+    }
+    endpoint.updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
   }
 
   private listenForBucketChanges(): void {
@@ -351,14 +392,18 @@ export class CloudBackupFormComponent implements OnInit {
   private prepareData(formValue: FormValue): CloudBackupUpdate {
     const attributes: CloudBackupUpdate['attributes'] = {
       folder: formValue.folder,
-      bucket: this.form.value.bucket_input && this.isNewBucketOptionSelected
-        ? this.form.value.bucket_input
+      bucket: this.isB2Credential || (this.form.value.bucket_input && this.isNewBucketOptionSelected)
+        ? formValue.bucket_input
         : formValue.bucket,
     };
 
+    if (this.isB2Credential) {
+      attributes.s3_endpoint = formValue.s3_endpoint;
+    }
+
     const {
       // eslint-disable-next-line @typescript-eslint/naming-convention
-      folder, bucket, bucket_input, ...restOfValues
+      folder, bucket, bucket_input, s3_endpoint, ...restOfValues
     } = formValue;
 
     const value: CloudBackupUpdate = {
