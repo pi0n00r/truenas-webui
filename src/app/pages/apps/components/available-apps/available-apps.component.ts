@@ -60,9 +60,10 @@ export class AvailableAppsComponent implements OnInit {
   isFilterOrSearch$: Observable<boolean> = combineLatest([
     this.appsFilterStore.searchQuery$,
     this.appsFilterStore.isFilterApplied$,
+    this.appsFilterStore.trainFilter$,
   ]).pipe(
-    map(([searchQuery, isFilterApplied]) => {
-      return !!searchQuery || isFilterApplied;
+    map(([searchQuery, isFilterApplied, train]) => {
+      return !!searchQuery || isFilterApplied || !!train;
     }),
   );
 

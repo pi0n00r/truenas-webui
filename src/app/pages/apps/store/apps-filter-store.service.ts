@@ -129,6 +129,7 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
   readonly isFilterApplied$ = this.select((state) => state.isFilterApplied);
 
   readonly searchQuery$ = this.select((state) => state.searchQuery);
+  readonly trainFilter$ = this.select((state) => state.train);
   readonly filterValues$ = this.select((state) => state.filter);
 
   constructor(

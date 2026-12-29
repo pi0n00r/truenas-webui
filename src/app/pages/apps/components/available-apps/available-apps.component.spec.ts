@@ -71,6 +71,7 @@ describe('Finding app', () => {
         applyTrainFilter: jest.fn(),
         searchedApps$: of([{ apps: appsResponse }]),
         searchQuery$: of('webdav'),
+        trainFilter$: of('stable'),
       }),
       mockAuth(),
       mockProvider(AppsStatsService),
