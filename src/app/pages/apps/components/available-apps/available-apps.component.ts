@@ -5,7 +5,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import {
   Router, NavigationSkipped,
-  RouterLink,
+  RouterLink, ActivatedRoute,
 } from '@angular/router';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { TranslateModule } from '@ngx-translate/core';
@@ -60,9 +60,11 @@ export class AvailableAppsComponent implements OnInit {
   isFilterOrSearch$: Observable<boolean> = combineLatest([
     this.appsFilterStore.searchQuery$,
     this.appsFilterStore.isFilterApplied$,
+    this.appsFilterStore.trainFilter$,
+    this.appsFilterStore.offerFilter$,
   ]).pipe(
-    map(([searchQuery, isFilterApplied]) => {
-      return !!searchQuery || isFilterApplied;
+    map(([searchQuery, isFilterApplied, train, offer]) => {
+      return !!searchQuery || isFilterApplied || !!train || !!offer;
     }),
   );
 
@@ -71,11 +73,17 @@ export class AvailableAppsComponent implements OnInit {
 
   constructor(
     protected router: Router,
+    private route: ActivatedRoute,
     protected applicationsStore: AppsStore,
     protected appsFilterStore: AppsFilterStore,
   ) { }
 
   ngOnInit(): void {
+    this.route.queryParamMap.pipe(untilDestroyed(this)).subscribe((params) => {
+      this.appsFilterStore.applySearchQuery(params.get('search') || '');
+      this.appsFilterStore.applyTrainFilter(params.get('train') === 'stable' ? 'stable' : null);
+      this.appsFilterStore.applyOfferFilter(params.get('offer') === 'nextcloud' ? 'nextcloud' : null);
+    });
     // For clicking the breadcrumbs link to this page
     this.router.events.pipe(
       filter((event) => event instanceof NavigationSkipped),

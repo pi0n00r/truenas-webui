@@ -9,7 +9,7 @@ export enum AlertClassName {
   ApplicationsConfigurationFailed = 'ApplicationsConfigurationFailed',
   ApplicationsStartFailed = 'ApplicationsStartFailed',
   CatalogSyncFailed = 'CatalogSyncFailed',
-  ReviewNextcloud34 = 'ReviewNextcloud34',
+  ReviewNextcloud = 'ReviewNextcloud',
 
   // Audit
   AuditBackendSetup = 'AuditBackendSetup',

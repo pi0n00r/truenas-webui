@@ -15,7 +15,7 @@ export class AlertLinkService {
   openLink(alertClass: AlertClassName): void {
     const link = this.getLink(alertClass);
     if (link) {
-      this.navigateAndHighlight.navigateAndHighlight(link.route, link.hash);
+      this.navigateAndHighlight.navigateAndHighlight(link.route, link.hash, link.queryParams);
     }
   }
 

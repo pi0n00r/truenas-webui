@@ -1,14 +1,14 @@
 import {
   SpectatorService, createServiceFactory, mockProvider,
 } from '@ngneat/spectator/jest';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { getTestScheduler } from 'app/core/testing/utils/get-test-scheduler.utils';
 import { AppExtraCategory } from 'app/enums/app-extra-category.enum';
 import { AppsFiltersSort, AppsFiltersValues } from 'app/interfaces/apps-filters-values.interface';
 import { AvailableApp } from 'app/interfaces/available-app.interface';
 import { ApplicationsService } from 'app/pages/apps/services/applications.service';
-import { AppsFilterState, AppsFilterStore } from 'app/pages/apps/store/apps-filter-store.service';
+import { AppsFilterState, AppsFilterStore, currentNextcloudOffering } from 'app/pages/apps/store/apps-filter-store.service';
 import { AppsByCategory, AppsStore } from 'app/pages/apps/store/apps-store.service';
 
 describe('AppsFilterStore', () => {
@@ -23,6 +23,8 @@ describe('AppsFilterStore', () => {
       sort: null,
     },
     searchQuery: '',
+    train: null,
+    offer: null,
     isLoading: false,
   };
   const installedAndRecommendedApp: AvailableApp = {
@@ -32,6 +34,7 @@ describe('AppsFilterStore', () => {
     description: 'Syncthing is a continuous file synchronization program.',
     last_update: { $date: 1683822035000 },
     name: 'syncthing',
+    train: 'stable',
     recommended: true,
     title: 'Syncthing',
   } as AvailableApp;
@@ -44,6 +47,7 @@ describe('AppsFilterStore', () => {
     home: 'plex.net',
     last_update: { $date: 1683822036000 },
     name: 'plex',
+    train: 'community',
     recommended: false,
     title: 'Plex',
   } as AvailableApp;
@@ -52,11 +56,13 @@ describe('AppsFilterStore', () => {
     { ...installedAndRecommendedApp },
   ];
 
+  const availableApps$ = new BehaviorSubject<AvailableApp[]>([...availableApps]);
+
   const createService = createServiceFactory({
     service: AppsFilterStore,
     providers: [
       mockProvider(AppsStore, {
-        availableApps$: of([...availableApps]),
+        availableApps$,
         appsCategories$: of(['storage', 'media'] as string[]),
         recommendedApps$: of([{ ...installedAndRecommendedApp }]) as Observable<AvailableApp[]>,
         latestApps$: of([{ ...installedAndRecommendedApp }]) as Observable<AvailableApp[]>,
@@ -70,8 +76,68 @@ describe('AppsFilterStore', () => {
   });
 
   beforeEach(() => {
+    availableApps$.next([...availableApps]);
     spectator = createService();
     testScheduler = getTestScheduler();
+  });
+
+  it('resolves the branded offering without selecting stock Nextcloud', () => {
+    const stock = {
+      name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106',
+    } as AvailableApp;
+    const branded = {
+      name: 'catalog-chosen-package',
+      title: 'geNASis Nextcloud 34',
+      train: 'stable',
+      healthy: true,
+      latest_version: '1.2.8',
+    } as AvailableApp;
+    expect(currentNextcloudOffering([stock, branded])).toBe(branded);
+    expect(currentNextcloudOffering([stock])).toBeNull();
+    expect(currentNextcloudOffering([branded, { ...branded, name: 'second' }])).toBeNull();
+    expect(currentNextcloudOffering([{ ...branded, healthy: false }])).toBeNull();
+  });
+
+  it('ignores an older category filter when opening the current stable offer', () => {
+    const stock = {
+      ...plexApp, name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106', categories: ['storage'],
+    } as AvailableApp;
+    const branded = {
+      ...plexApp, name: 'current-package', title: 'geNASis Nextcloud 34', train: 'stable', healthy: true, latest_version: '1.2.8', categories: ['storage'],
+    } as AvailableApp;
+    availableApps$.next([...availableApps, stock, branded]);
+    try {
+      spectator.service.setState({ ...spectator.service.state(), filteredApps: [stock], filter: { categories: ['media'], sort: null } });
+      spectator.service.applyTrainFilter('stable');
+      spectator.service.applyOfferFilter('nextcloud');
+      let names: string[] = [];
+      spectator.service.searchedApps$.subscribe((sections) => {
+        names = sections.flatMap((section) => section.apps.map((app) => app.name));
+      });
+      expect(names).toContain('current-package');
+      expect(names).not.toContain('nextcloud');
+    } finally {
+      availableApps$.next([...availableApps]);
+    }
+  });
+
+  it('holds a selected train independently of search text', () => {
+    spectator.service.applyTrainFilter('stable');
+    expect(spectator.service.state().train).toBe('stable');
+    spectator.service.resetFilters();
+    expect(spectator.service.state().train).toBeNull();
+    expect(spectator.service.state().offer).toBeNull();
+  });
+
+  it('keeps only stable apps when an alert supplies a stable train filter', () => {
+    spectator.service.applySearchQuery('');
+    spectator.service.applyTrainFilter('stable');
+    let names: string[] = [];
+    spectator.service.searchedApps$.subscribe((sections) => {
+      names = sections.flatMap((section) => section.apps.map((app) => app.name));
+    });
+    expect(names).toContain('syncthing');
+    expect(names).not.toContain('plex');
   });
 
   it('initializes the correct state', () => {

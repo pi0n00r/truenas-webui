@@ -18,14 +18,16 @@ export class NavigateAndHighlightService {
     @Inject(WINDOW) private window: Window,
   ) {}
 
-  navigateAndHighlight(route: string[], hash: string): void {
-    this.router.navigate(route, { fragment: hash }).then(() => {
-      setTimeout(() => {
-        const htmlElement = this.window.document.getElementById(hash);
-        if (htmlElement) {
-          this.scrollIntoView(htmlElement);
-        }
-      }, 150);
+  navigateAndHighlight(route: string[], hash?: string, queryParams?: Record<string, string>): void {
+    this.router.navigate(route, { fragment: hash, ...(queryParams ? { queryParams } : {}) }).then(() => {
+      if (hash) {
+        setTimeout(() => {
+          const htmlElement = this.window.document.getElementById(hash);
+          if (htmlElement) {
+            this.scrollIntoView(htmlElement);
+          }
+        }, 150);
+      }
     });
   }
 
