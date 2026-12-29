@@ -90,6 +90,26 @@ describe('AppsFilterStore', () => {
     expect(currentNextcloudOffering([{ ...branded, healthy: false }])).toBeNull();
   });
 
+  it('ignores an older category filter when opening the current stable offer', () => {
+    const stock = { ...plexApp, name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106', categories: ['storage'] } as AvailableApp;
+    const branded = { ...plexApp, name: 'current-package', title: 'geNASis Nextcloud 34', train: 'stable', healthy: true, latest_version: '1.2.8', categories: ['storage'] } as AvailableApp;
+    availableApps.push(stock, branded);
+    try {
+      const local = createService();
+      local.service.setState({ ...local.service.state(), filteredApps: [stock], filter: { categories: ['media'], sort: null } });
+      local.service.applyTrainFilter('stable');
+      local.service.applyOfferFilter('nextcloud');
+      let names: string[] = [];
+      local.service.searchedApps$.subscribe((sections) => {
+        names = sections.flatMap((section) => section.apps.map((app) => app.name));
+      });
+      expect(names).toContain('current-package');
+      expect(names).not.toContain('nextcloud');
+    } finally {
+      availableApps.splice(-2, 2);
+    }
+  });
+
   it('holds a selected train independently of search text', () => {
     spectator.service.applyTrainFilter('stable');
     expect(spectator.service.state().train).toBe('stable');
