@@ -61,9 +61,10 @@ export class AvailableAppsComponent implements OnInit {
     this.appsFilterStore.searchQuery$,
     this.appsFilterStore.isFilterApplied$,
     this.appsFilterStore.trainFilter$,
+    this.appsFilterStore.offerFilter$,
   ]).pipe(
-    map(([searchQuery, isFilterApplied, train]) => {
-      return !!searchQuery || isFilterApplied || !!train;
+    map(([searchQuery, isFilterApplied, train, offer]) => {
+      return !!searchQuery || isFilterApplied || !!train || !!offer;
     }),
   );
 
@@ -81,6 +82,7 @@ export class AvailableAppsComponent implements OnInit {
     this.route.queryParamMap.pipe(untilDestroyed(this)).subscribe((params) => {
       this.appsFilterStore.applySearchQuery(params.get('search') || '');
       this.appsFilterStore.applyTrainFilter(params.get('train') === 'stable' ? 'stable' : null);
+      this.appsFilterStore.applyOfferFilter(params.get('offer') === 'nextcloud' ? 'nextcloud' : null);
     });
     // For clicking the breadcrumbs link to this page
     this.router.events.pipe(

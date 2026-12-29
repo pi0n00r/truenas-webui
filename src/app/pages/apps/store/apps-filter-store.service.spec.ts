@@ -8,7 +8,7 @@ import { AppExtraCategory } from 'app/enums/app-extra-category.enum';
 import { AppsFiltersSort, AppsFiltersValues } from 'app/interfaces/apps-filters-values.interface';
 import { AvailableApp } from 'app/interfaces/available-app.interface';
 import { ApplicationsService } from 'app/pages/apps/services/applications.service';
-import { AppsFilterState, AppsFilterStore } from 'app/pages/apps/store/apps-filter-store.service';
+import { AppsFilterState, AppsFilterStore, currentNextcloudOffering } from 'app/pages/apps/store/apps-filter-store.service';
 import { AppsByCategory, AppsStore } from 'app/pages/apps/store/apps-store.service';
 
 describe('AppsFilterStore', () => {
@@ -24,6 +24,7 @@ describe('AppsFilterStore', () => {
     },
     searchQuery: '',
     train: null,
+    offer: null,
     isLoading: false,
   };
   const installedAndRecommendedApp: AvailableApp = {
@@ -77,11 +78,24 @@ describe('AppsFilterStore', () => {
     testScheduler = getTestScheduler();
   });
 
+  it('resolves the branded offering without selecting stock Nextcloud', () => {
+    const stock = { name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106' } as AvailableApp;
+    const branded = {
+      name: 'catalog-chosen-package', title: 'geNASis Nextcloud 34',
+      train: 'stable', healthy: true, latest_version: '1.2.8',
+    } as AvailableApp;
+    expect(currentNextcloudOffering([stock, branded])).toBe(branded);
+    expect(currentNextcloudOffering([stock])).toBeNull();
+    expect(currentNextcloudOffering([branded, { ...branded, name: 'second' }])).toBeNull();
+    expect(currentNextcloudOffering([{ ...branded, healthy: false }])).toBeNull();
+  });
+
   it('holds a selected train independently of search text', () => {
     spectator.service.applyTrainFilter('stable');
     expect(spectator.service.state().train).toBe('stable');
     spectator.service.resetFilters();
     expect(spectator.service.state().train).toBeNull();
+    expect(spectator.service.state().offer).toBeNull();
   });
 
   it('keeps only stable apps when an alert supplies a stable train filter', () => {

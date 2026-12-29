@@ -13,6 +13,16 @@ import { ApplicationsService } from 'app/pages/apps/services/applications.servic
 import { AppsByCategory, AppsStore } from 'app/pages/apps/store/apps-store.service';
 import { ErrorHandlerService } from 'app/services/error-handler.service';
 
+export function currentNextcloudOffering(apps: AvailableApp[]): AvailableApp | null {
+  const matches = apps.filter((app) => (
+    app.train === 'stable'
+    && app.healthy
+    && !!app.latest_version
+    && /\bgenasis\b.*\bnextcloud\b/i.test(app.title)
+  ));
+  return matches.length === 1 ? matches[0] : null;
+}
+
 export const filterInitialValues: AppsFiltersValues = {
   categories: [],
   sort: null,
@@ -25,6 +35,7 @@ export interface AppsFilterState {
   isFilterApplied: boolean;
   searchQuery: string;
   train?: string | null;
+  offer?: 'nextcloud' | null;
 }
 
 const initialState: AppsFilterState = {
@@ -34,6 +45,7 @@ const initialState: AppsFilterState = {
   filter: filterInitialValues,
   searchQuery: '',
   train: null,
+  offer: null,
 };
 
 @UntilDestroy()
@@ -59,8 +71,11 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
       state,
     ]) => {
       const allApps: AvailableApp[] = state.filteredApps?.length ? [...state.filteredApps] : [...availableApps];
-      const filteredApps: AvailableApp[] = allApps
-        .filter((app) => !state.train || app.train === state.train)
+      const trainApps = allApps.filter((app) => !state.train || app.train === state.train);
+      const offering = state.offer === 'nextcloud' ? currentNextcloudOffering(trainApps) : null;
+      // A changed or ambiguous catalog falls back to the stable listing for operator review.
+      const offerApps = offering ? [offering] : trainApps;
+      const filteredApps: AvailableApp[] = offerApps
         .filter((app) => this.doesAppContainString(state.searchQuery, app))
         .sort(this.sortAppsByTitleAndSearchQuery);
 
@@ -110,6 +125,7 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
       isFilterApplied: false,
       searchQuery: '',
       train: null,
+      offer: null,
       filteredApps: [],
       filter: filterInitialValues,
     };
@@ -126,10 +142,15 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
     return { ...state, train };
   });
 
+  applyOfferFilter = this.updater((state: AppsFilterState, offer: 'nextcloud' | null): AppsFilterState => {
+    return { ...state, offer };
+  });
+
   readonly isFilterApplied$ = this.select((state) => state.isFilterApplied);
 
   readonly searchQuery$ = this.select((state) => state.searchQuery);
   readonly trainFilter$ = this.select((state) => state.train);
+  readonly offerFilter$ = this.select((state) => state.offer);
   readonly filterValues$ = this.select((state) => state.filter);
 
   constructor(

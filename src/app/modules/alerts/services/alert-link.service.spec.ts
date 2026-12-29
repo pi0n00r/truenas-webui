@@ -36,7 +36,7 @@ describe('AlertLinkService', () => {
       expect(spectator.inject(NavigateAndHighlightService).navigateAndHighlight).toHaveBeenCalledWith(
         ['/apps', 'available'],
         undefined,
-        { search: 'Nextcloud', train: 'stable' },
+        { offer: 'nextcloud', train: 'stable' },
       );
     });
 

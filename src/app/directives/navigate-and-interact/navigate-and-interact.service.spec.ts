@@ -28,11 +28,11 @@ describe('NavigateAndInteractService', () => {
 
   it('carries catalog review filters into navigation', () => {
     spectator.service.navigateAndHighlight(['/apps', 'available'], undefined, {
-      search: 'Nextcloud', train: 'stable',
+      offer: 'nextcloud', train: 'stable',
     });
     expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(
       ['/apps', 'available'],
-      { fragment: undefined, queryParams: { search: 'Nextcloud', train: 'stable' } },
+      { fragment: undefined, queryParams: { offer: 'nextcloud', train: 'stable' } },
     );
   });
 

@@ -63,15 +63,17 @@ describe('Finding app', () => {
         isLoading$: of(false),
         availableApps$: of([]),
       }),
-      mockProvider(ActivatedRoute, { queryParamMap: of(convertToParamMap({ search: 'Nextcloud', train: 'stable' })) }),
+      mockProvider(ActivatedRoute, { queryParamMap: of(convertToParamMap({ offer: 'nextcloud', train: 'stable' })) }),
       mockProvider(AppsFilterStore, {
         isFilterApplied$: of(false),
         filterValues$: of({}),
         applySearchQuery: jest.fn(),
         applyTrainFilter: jest.fn(),
+        applyOfferFilter: jest.fn(),
         searchedApps$: of([{ apps: appsResponse }]),
         searchQuery$: of('webdav'),
         trainFilter$: of('stable'),
+        offerFilter$: of('nextcloud'),
       }),
       mockAuth(),
       mockProvider(AppsStatsService),
@@ -86,7 +88,7 @@ describe('Finding app', () => {
 
   it('applies a stable-train search supplied by the review link', () => {
     const filters = spectator.inject(AppsFilterStore);
-    expect(filters.applySearchQuery).toHaveBeenCalledWith('Nextcloud');
+    expect(filters.applyOfferFilter).toHaveBeenCalledWith('nextcloud');
     expect(filters.applyTrainFilter).toHaveBeenCalledWith('stable');
   });
 

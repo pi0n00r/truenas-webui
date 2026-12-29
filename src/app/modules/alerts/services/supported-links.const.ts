@@ -42,7 +42,7 @@ export const supportedLinks: SupportedLink[] = [
     link: {
       label: T('Review Nextcloud in Applications'),
       route: availableAppsElements.anchorRouterLink,
-      queryParams: { search: 'Nextcloud', train: 'stable' },
+      queryParams: { offer: 'nextcloud', train: 'stable' },
     },
     classes: [AlertClassName.ReviewNextcloud],
   },
