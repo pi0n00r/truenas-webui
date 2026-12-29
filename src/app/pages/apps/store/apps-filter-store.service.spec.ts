@@ -1,7 +1,7 @@
 import {
   SpectatorService, createServiceFactory, mockProvider,
 } from '@ngneat/spectator/jest';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { getTestScheduler } from 'app/core/testing/utils/get-test-scheduler.utils';
 import { AppExtraCategory } from 'app/enums/app-extra-category.enum';
@@ -56,11 +56,13 @@ describe('AppsFilterStore', () => {
     { ...installedAndRecommendedApp },
   ];
 
+  const availableApps$ = new BehaviorSubject<AvailableApp[]>([...availableApps]);
+
   const createService = createServiceFactory({
     service: AppsFilterStore,
     providers: [
       mockProvider(AppsStore, {
-        availableApps$: of([...availableApps]),
+        availableApps$,
         appsCategories$: of(['storage', 'media'] as string[]),
         recommendedApps$: of([{ ...installedAndRecommendedApp }]) as Observable<AvailableApp[]>,
         latestApps$: of([{ ...installedAndRecommendedApp }]) as Observable<AvailableApp[]>,
@@ -74,15 +76,21 @@ describe('AppsFilterStore', () => {
   });
 
   beforeEach(() => {
+    availableApps$.next([...availableApps]);
     spectator = createService();
     testScheduler = getTestScheduler();
   });
 
   it('resolves the branded offering without selecting stock Nextcloud', () => {
-    const stock = { name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106' } as AvailableApp;
+    const stock = {
+      name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106',
+    } as AvailableApp;
     const branded = {
-      name: 'catalog-chosen-package', title: 'geNASis Nextcloud 34',
-      train: 'stable', healthy: true, latest_version: '1.2.8',
+      name: 'catalog-chosen-package',
+      title: 'geNASis Nextcloud 34',
+      train: 'stable',
+      healthy: true,
+      latest_version: '1.2.8',
     } as AvailableApp;
     expect(currentNextcloudOffering([stock, branded])).toBe(branded);
     expect(currentNextcloudOffering([stock])).toBeNull();
@@ -91,22 +99,25 @@ describe('AppsFilterStore', () => {
   });
 
   it('ignores an older category filter when opening the current stable offer', () => {
-    const stock = { ...plexApp, name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106', categories: ['storage'] } as AvailableApp;
-    const branded = { ...plexApp, name: 'current-package', title: 'geNASis Nextcloud 34', train: 'stable', healthy: true, latest_version: '1.2.8', categories: ['storage'] } as AvailableApp;
-    availableApps.push(stock, branded);
+    const stock = {
+      ...plexApp, name: 'nextcloud', title: 'Nextcloud', train: 'stable', healthy: true, latest_version: '2.3.106', categories: ['storage'],
+    } as AvailableApp;
+    const branded = {
+      ...plexApp, name: 'current-package', title: 'geNASis Nextcloud 34', train: 'stable', healthy: true, latest_version: '1.2.8', categories: ['storage'],
+    } as AvailableApp;
+    availableApps$.next([...availableApps, stock, branded]);
     try {
-      const local = createService();
-      local.service.setState({ ...local.service.state(), filteredApps: [stock], filter: { categories: ['media'], sort: null } });
-      local.service.applyTrainFilter('stable');
-      local.service.applyOfferFilter('nextcloud');
+      spectator.service.setState({ ...spectator.service.state(), filteredApps: [stock], filter: { categories: ['media'], sort: null } });
+      spectator.service.applyTrainFilter('stable');
+      spectator.service.applyOfferFilter('nextcloud');
       let names: string[] = [];
-      local.service.searchedApps$.subscribe((sections) => {
+      spectator.service.searchedApps$.subscribe((sections) => {
         names = sections.flatMap((section) => section.apps.map((app) => app.name));
       });
       expect(names).toContain('current-package');
       expect(names).not.toContain('nextcloud');
     } finally {
-      availableApps.splice(-2, 2);
+      availableApps$.next([...availableApps]);
     }
   });
 

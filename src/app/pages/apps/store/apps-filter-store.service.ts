@@ -70,9 +70,10 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
       latestApps,
       state,
     ]) => {
-      const allApps: AvailableApp[] = state.offer === 'nextcloud'
-        ? [...availableApps]
-        : (state.filteredApps?.length ? [...state.filteredApps] : [...availableApps]);
+      let allApps: AvailableApp[] = [...availableApps];
+      if (state.offer !== 'nextcloud' && state.filteredApps?.length) {
+        allApps = [...state.filteredApps];
+      }
       const trainApps = allApps.filter((app) => !state.train || app.train === state.train);
       const offering = state.offer === 'nextcloud' ? currentNextcloudOffering(trainApps) : null;
       // A changed or ambiguous catalog falls back to the stable listing for operator review.
