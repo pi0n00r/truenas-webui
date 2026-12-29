@@ -1,6 +1,7 @@
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { MatInputHarness } from '@angular/material/input/testing';
 import {
   Spectator, mockProvider, createComponentFactory,
@@ -62,10 +63,12 @@ describe('Finding app', () => {
         isLoading$: of(false),
         availableApps$: of([]),
       }),
+      mockProvider(ActivatedRoute, { queryParamMap: of(convertToParamMap({ search: 'Nextcloud', train: 'stable' })) }),
       mockProvider(AppsFilterStore, {
         isFilterApplied$: of(false),
         filterValues$: of({}),
         applySearchQuery: jest.fn(),
+        applyTrainFilter: jest.fn(),
         searchedApps$: of([{ apps: appsResponse }]),
         searchQuery$: of('webdav'),
       }),
@@ -78,6 +81,12 @@ describe('Finding app', () => {
     spectator = createComponent();
     loader = TestbedHarnessEnvironment.loader(spectator.fixture);
     searchInput = await loader.getHarness(MatInputHarness.with({ placeholder: 'Search' }));
+  });
+
+  it('applies a stable-train search supplied by the review link', () => {
+    const filters = spectator.inject(AppsFilterStore);
+    expect(filters.applySearchQuery).toHaveBeenCalledWith('Nextcloud');
+    expect(filters.applyTrainFilter).toHaveBeenCalledWith('stable');
   });
 
   it('find app', async () => {

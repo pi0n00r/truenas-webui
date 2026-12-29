@@ -23,6 +23,7 @@ describe('AppsFilterStore', () => {
       sort: null,
     },
     searchQuery: '',
+    train: null,
     isLoading: false,
   };
   const installedAndRecommendedApp: AvailableApp = {
@@ -72,6 +73,13 @@ describe('AppsFilterStore', () => {
   beforeEach(() => {
     spectator = createService();
     testScheduler = getTestScheduler();
+  });
+
+  it('holds a selected train independently of search text', () => {
+    spectator.service.applyTrainFilter('stable');
+    expect(spectator.service.state().train).toBe('stable');
+    spectator.service.resetFilters();
+    expect(spectator.service.state().train).toBeNull();
   });
 
   it('initializes the correct state', () => {

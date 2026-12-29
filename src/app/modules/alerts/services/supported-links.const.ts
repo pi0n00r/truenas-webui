@@ -40,10 +40,11 @@ interface SupportedLink {
 export const supportedLinks: SupportedLink[] = [
   {
     link: {
-      label: T('Review Nextcloud 34 in Applications'),
+      label: T('Review Nextcloud in Applications'),
       route: availableAppsElements.anchorRouterLink,
+      queryParams: { search: 'Nextcloud', train: 'stable' },
     },
-    classes: [AlertClassName.ReviewNextcloud34],
+    classes: [AlertClassName.ReviewNextcloud],
   },
   {
     link: {

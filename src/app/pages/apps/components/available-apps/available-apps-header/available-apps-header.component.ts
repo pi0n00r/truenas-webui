@@ -122,9 +122,9 @@ export class AvailableAppsHeaderComponent implements OnInit, AfterViewInit {
         this.cdr.markForCheck();
       },
     });
-    this.appsFilterStore.searchQuery$.pipe(take(1), untilDestroyed(this)).subscribe({
+    this.appsFilterStore.searchQuery$.pipe(distinctUntilChanged(), untilDestroyed(this)).subscribe({
       next: (searchQuery) => {
-        this.searchControl.setValue(searchQuery);
+        this.searchControl.setValue(searchQuery, { emitEvent: false });
       },
     });
     this.applicationsStore.isLoading$.pipe(

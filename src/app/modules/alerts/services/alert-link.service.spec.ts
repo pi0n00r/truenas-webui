@@ -31,11 +31,21 @@ describe('AlertLinkService', () => {
   });
 
   describe('openLink', () => {
+    it('opens a version-neutral stable Nextcloud search for the review alert', () => {
+      spectator.service.openLink(AlertClassName.ReviewNextcloud);
+      expect(spectator.inject(NavigateAndHighlightService).navigateAndHighlight).toHaveBeenCalledWith(
+        ['/apps', 'available'],
+        undefined,
+        { search: 'Nextcloud', train: 'stable' },
+      );
+    });
+
     it('navigates to an alert link by its class', () => {
       spectator.service.openLink(AlertClassName.ApiFailedLogin);
 
       expect(spectator.inject(NavigateAndHighlightService).navigateAndHighlight).toHaveBeenCalledWith(
         ['/credentials', 'users', 'api-keys'],
+        undefined,
         undefined,
       );
     });

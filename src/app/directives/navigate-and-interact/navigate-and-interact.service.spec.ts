@@ -26,6 +26,16 @@ describe('NavigateAndInteractService', () => {
     expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(['/some-path'], { fragment: 'testHash' });
   });
 
+  it('carries catalog review filters into navigation', () => {
+    spectator.service.navigateAndHighlight(['/apps', 'available'], undefined, {
+      search: 'Nextcloud', train: 'stable',
+    });
+    expect(spectator.inject(Router).navigate).toHaveBeenCalledWith(
+      ['/apps', 'available'],
+      { fragment: undefined, queryParams: { search: 'Nextcloud', train: 'stable' } },
+    );
+  });
+
   it('should scroll to and highlight the element with the given ID', () => {
     const scrollIntoViewMock = jest.fn();
     HTMLElement.prototype.scrollIntoView = scrollIntoViewMock;

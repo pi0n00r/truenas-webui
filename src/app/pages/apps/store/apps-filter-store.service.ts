@@ -24,6 +24,7 @@ export interface AppsFilterState {
   isLoading: boolean;
   isFilterApplied: boolean;
   searchQuery: string;
+  train?: string | null;
 }
 
 const initialState: AppsFilterState = {
@@ -32,6 +33,7 @@ const initialState: AppsFilterState = {
   isFilterApplied: false,
   filter: filterInitialValues,
   searchQuery: '',
+  train: null,
 };
 
 @UntilDestroy()
@@ -58,6 +60,7 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
     ]) => {
       const allApps: AvailableApp[] = state.filteredApps?.length ? [...state.filteredApps] : [...availableApps];
       const filteredApps: AvailableApp[] = allApps
+        .filter((app) => !state.train || app.train === state.train)
         .filter((app) => this.doesAppContainString(state.searchQuery, app))
         .sort(this.sortAppsByTitleAndSearchQuery);
 
@@ -106,6 +109,7 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
       ...state,
       isFilterApplied: false,
       searchQuery: '',
+      train: null,
       filteredApps: [],
       filter: filterInitialValues,
     };
@@ -116,6 +120,10 @@ export class AppsFilterStore extends ComponentStore<AppsFilterState> {
       ...state,
       searchQuery,
     };
+  });
+
+  applyTrainFilter = this.updater((state: AppsFilterState, train: string | null): AppsFilterState => {
+    return { ...state, train };
   });
 
   readonly isFilterApplied$ = this.select((state) => state.isFilterApplied);
