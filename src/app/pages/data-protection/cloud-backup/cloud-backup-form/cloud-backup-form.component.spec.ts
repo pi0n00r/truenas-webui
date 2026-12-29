@@ -3,12 +3,13 @@ import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { createComponentFactory, mockProvider, Spectator } from '@ngneat/spectator/jest';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { mockCall, mockApi } from 'app/core/testing/utils/mock-api.utils';
 import { mockAuth } from 'app/core/testing/utils/mock-auth.utils';
 import { CloudSyncProviderName } from 'app/enums/cloudsync-provider.enum';
 import { CloudsyncTransferSetting } from 'app/enums/cloudsync-transfer-setting.enum';
 import { CloudBackup } from 'app/interfaces/cloud-backup.interface';
+import { CloudSyncBucket, CloudSyncCredential } from 'app/interfaces/cloudsync-credential.interface';
 import { DialogService } from 'app/modules/dialog/dialog.service';
 import {
   CloudCredentialsSelectComponent,
@@ -86,7 +87,15 @@ describe('CloudBackupFormComponent', () => {
 
   let loader: HarnessLoader;
   let spectator: Spectator<CloudBackupFormComponent>;
+  const getControls = (): CloudBackupFormComponent['form']['controls'] => {
+    const component = spectator.component as unknown as { form: CloudBackupFormComponent['form'] };
+    return component.form.controls;
+  };
   const getData = jest.fn(() => existingTask);
+  const getCloudSyncCredentials = jest.fn(() => of<CloudSyncCredential[]>([googlePhotosCreds, storjCreds, b2Creds]));
+  const getBuckets = jest.fn(() => of<CloudSyncBucket[]>([
+    { Name: 'bucket1', Path: 'path_to_bucket1', Enabled: true },
+  ]));
   const slideInRef: SlideInRef<CloudBackup, unknown> = {
     close: jest.fn(),
     requireConfirmationWhen: jest.fn(),
@@ -118,13 +127,18 @@ describe('CloudBackupFormComponent', () => {
         components$: of([]),
       }),
       mockProvider(CloudCredentialService, {
-        getCloudSyncCredentials: jest.fn(() => of([googlePhotosCreds, storjCreds, b2Creds])),
+        getCloudSyncCredentials,
         getProviders: jest.fn(() => of([storjProvider, googlePhotosProvider])),
-        getBuckets: jest.fn(() => of([{ Name: 'bucket1', Path: 'path_to_bucket1', Enabled: true }])),
+        getBuckets,
       }),
       mockProvider(FilesystemService),
       mockProvider(SlideInRef, slideInRef),
     ],
+  });
+
+  beforeEach(() => {
+    getCloudSyncCredentials.mockReset().mockReturnValue(of([googlePhotosCreds, storjCreds, b2Creds]));
+    getBuckets.mockReset().mockReturnValue(of([{ Name: 'bucket1', Path: 'path_to_bucket1', Enabled: true }]));
   });
 
   describe('adds a new cloud backup', () => {
@@ -348,5 +362,137 @@ describe('CloudBackupFormComponent', () => {
       }]);
       expect(slideInRef.close).toHaveBeenCalledWith({ response: existingTask, error: null });
     });
+  });
+
+  describe('resolves the selected provider', () => {
+    beforeEach(() => {
+      spectator = createComponent();
+      loader = TestbedHarnessEnvironment.loader(spectator.fixture);
+    });
+
+    it('refreshes credentials after a new B2 credential is created', () => {
+      const credentials = spectator.inject(CloudCredentialService);
+      jest.spyOn(credentials, 'getCloudSyncCredentials').mockReturnValue(of([{ ...b2Creds, id: 4 }]));
+
+      getControls().credentials.setValue(4);
+
+      expect(credentials.getCloudSyncCredentials).toHaveBeenCalled();
+      expect(credentials.getBuckets).not.toHaveBeenCalled();
+      expect(getControls().bucket.disabled).toBe(true);
+      expect(getControls().bucket_input.enabled).toBe(true);
+      expect(getControls().s3_endpoint.hasError('required')).toBe(true);
+    });
+
+    it('waits for provider lookup before allowing submission', () => {
+      const response$ = new Subject<CloudSyncCredential[]>();
+      jest.spyOn(spectator.inject(CloudCredentialService), 'getCloudSyncCredentials').mockReturnValue(response$);
+      const controls = getControls();
+      controls.credentials.setValue(b2Creds.id);
+
+      expect(spectator.component.isLoading).toBe(true);
+      expect(controls.bucket.disabled).toBe(true);
+      expect(controls.bucket_input.disabled).toBe(true);
+      spectator.component.onSubmit();
+      expect(spectator.inject(ApiService).call).not.toHaveBeenCalledWith('cloud_backup.create', expect.anything());
+
+      response$.next([b2Creds]);
+
+      expect(spectator.component.isLoading).toBe(false);
+      expect(controls.bucket_input.enabled).toBe(true);
+      expect(controls.s3_endpoint.hasError('required')).toBe(true);
+    });
+
+    it('ignores an old credential response after another provider is selected', () => {
+      const storjResponse$ = new Subject<CloudSyncCredential[]>();
+      const b2Response$ = new Subject<CloudSyncCredential[]>();
+      const credentials = spectator.inject(CloudCredentialService);
+      jest.spyOn(credentials, 'getCloudSyncCredentials')
+        .mockReturnValueOnce(storjResponse$)
+        .mockReturnValueOnce(b2Response$);
+      const controls = getControls();
+
+      controls.credentials.setValue(storjCreds.id);
+      controls.credentials.setValue(b2Creds.id);
+      b2Response$.next([b2Creds]);
+      storjResponse$.next([storjCreds]);
+
+      expect(credentials.getBuckets).not.toHaveBeenCalled();
+      expect(controls.bucket.disabled).toBe(true);
+      expect(controls.bucket_input.enabled).toBe(true);
+      expect(controls.s3_endpoint.hasError('required')).toBe(true);
+    });
+
+    it('cancels a pending Storj bucket response when switching to B2', () => {
+      const buckets$ = new Subject<CloudSyncBucket[]>();
+      jest.spyOn(spectator.inject(CloudCredentialService), 'getBuckets').mockReturnValue(buckets$);
+      const controls = getControls();
+
+      controls.credentials.setValue(storjCreds.id);
+      controls.credentials.setValue(b2Creds.id);
+      controls.bucket_input.setValue('private-bucket');
+      buckets$.next([{ Name: 'old-bucket', Path: 'old-bucket', Enabled: true }]);
+
+      expect(controls.bucket.disabled).toBe(true);
+      expect(controls.bucket_input.enabled).toBe(true);
+      expect(controls.bucket_input.value).toBe('private-bucket');
+      expect(spectator.component.isLoading).toBe(false);
+    });
+
+    it('rejects an unknown credential instead of treating it as Storj', () => {
+      const credentials = spectator.inject(CloudCredentialService);
+      jest.spyOn(credentials, 'getCloudSyncCredentials').mockReturnValue(of<CloudSyncCredential[]>([]));
+      const controls = getControls();
+
+      controls.credentials.setValue(999);
+
+      expect(controls.credentials.hasError('providerUnavailable')).toBe(true);
+      expect(controls.bucket.disabled).toBe(true);
+      expect(controls.bucket_input.disabled).toBe(true);
+      expect(credentials.getBuckets).not.toHaveBeenCalled();
+    });
+
+    it('allows another selection after a credential lookup fails', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+      jest.spyOn(spectator.inject(CloudCredentialService), 'getCloudSyncCredentials')
+        .mockReturnValueOnce(throwError(() => new Error('Credential lookup unavailable')))
+        .mockReturnValueOnce(of([b2Creds]));
+      const controls = getControls();
+
+      controls.credentials.setValue(storjCreds.id);
+      expect(controls.credentials.hasError('providerUnavailable')).toBe(true);
+      controls.credentials.setValue(b2Creds.id);
+
+      expect(controls.credentials.valid).toBe(true);
+      expect(controls.bucket_input.enabled).toBe(true);
+      expect(spectator.component.isLoading).toBe(false);
+    });
+  });
+
+  it('preserves the bucket and endpoint when editing a B2 task', async () => {
+    const b2Task = {
+      ...existingTask,
+      credentials: b2Creds,
+      attributes: {
+        bucket: 'private-bucket',
+        folder: 'restic/nas',
+        s3_endpoint: 's3.us-west-004.backblazeb2.com',
+      },
+    };
+    spectator = createComponent({
+      providers: [mockProvider(SlideInRef, { ...slideInRef, getData: () => b2Task })],
+    });
+    loader = TestbedHarnessEnvironment.loader(spectator.fixture);
+    const form = await loader.getHarness(IxFormHarness);
+    await form.fillForm({ Name: 'Updated B2 task' });
+
+    const saveButton = await loader.getHarness(MatButtonHarness.with({ text: 'Save' }));
+    expect(await saveButton.isDisabled()).toBe(false);
+    await saveButton.click();
+
+    expect(spectator.inject(CloudCredentialService).getBuckets).not.toHaveBeenCalled();
+    expect(spectator.inject(ApiService).call).toHaveBeenLastCalledWith('cloud_backup.update', [
+      b2Task.id,
+      expect.objectContaining({ credentials: b2Creds.id, attributes: b2Task.attributes }),
+    ]);
   });
 });

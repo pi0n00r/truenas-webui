@@ -12,7 +12,7 @@ import { FormBuilder } from '@ngneat/reactive-forms';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import {
-  debounceTime, distinctUntilChanged, map, of,
+  catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap, takeUntil, tap,
 } from 'rxjs';
 import { RequiresRolesDirective } from 'app/directives/requires-roles/requires-roles.directive';
 import { CloudSyncProviderName } from 'app/enums/cloudsync-provider.enum';
@@ -138,7 +138,6 @@ export class CloudBackupFormComponent implements OnInit {
   protected readonly requiredRoles = [Role.CloudBackupWrite];
   protected readonly CloudSyncProviderName = CloudSyncProviderName;
   protected isB2Credential = false;
-  private credentialProviders = new Map<number, CloudSyncProviderName>();
 
   readonly helptext = helptextCloudBackup;
 
@@ -178,7 +177,7 @@ export class CloudBackupFormComponent implements OnInit {
   loadBucketOptions(credentialId: number): void {
     this.isLoading = true;
     this.cloudCredentialService.getBuckets(credentialId)
-      .pipe(untilDestroyed(this))
+      .pipe(takeUntil(this.form.controls.credentials.valueChanges), untilDestroyed(this))
       .subscribe({
         next: (buckets) => {
           const bucketOptions = buckets.map((bucket) => ({
@@ -189,20 +188,19 @@ export class CloudBackupFormComponent implements OnInit {
           bucketOptions.unshift(this.newBucketOption);
           this.bucketOptions$ = of(bucketOptions);
           this.isLoading = false;
-          this.form.controls.bucket.enable();
-          this.form.controls.bucket_input.disable();
+          this.form.controls.bucket.enable({ emitEvent: false });
+          if (this.isNewBucketOptionSelected) {
+            this.form.controls.bucket_input.enable({ emitEvent: false });
+          } else {
+            this.form.controls.bucket_input.disable({ emitEvent: false });
+          }
           this.cdr.markForCheck();
         },
         error: (error: unknown) => {
           console.error(error);
           this.isLoading = false;
           this.bucketOptions$ = of([this.newBucketOption]);
-          this.bucketOptions$ = of([
-            {
-              label: 'something',
-              value: 'whatever',
-              disabled: false,
-            }]);
+          this.form.controls.bucket.enable();
           this.cdr.markForCheck();
         },
       });
@@ -260,12 +258,17 @@ export class CloudBackupFormComponent implements OnInit {
       folder: editingTask.attributes.folder as string,
       bucket: editingTask.attributes.bucket === newOption ? '' : editingTask.attributes.bucket as string || '',
       bucket_input: editingTask.credentials.provider.type === CloudSyncProviderName.BackblazeB2
-        ? editingTask.attributes.bucket as string : '',
+        ? editingTask.attributes.bucket as string
+        : '',
       s3_endpoint: editingTask.attributes.s3_endpoint as string || '',
     });
   }
 
   onSubmit(): void {
+    if (this.form.invalid || this.isLoading) {
+      return;
+    }
+
     const payload = this.prepareData(this.form.value);
     let request$ = this.api.call('cloud_backup.create', [payload]);
 
@@ -295,47 +298,58 @@ export class CloudBackupFormComponent implements OnInit {
   }
 
   private listenForCredentialsChanges(): void {
-    this.cloudCredentialService.getCloudSyncCredentials()
-      .pipe(untilDestroyed(this))
-      .subscribe((credentials) => {
-        this.credentialProviders = new Map();
-        for (const credential of credentials) {
-          this.credentialProviders.set(credential.id, credential.provider.type);
-        }
-        this.updateSelectedProvider();
-      });
-
     this.form.controls.credentials.valueChanges
-      .pipe(untilDestroyed(this))
-      .subscribe((credentialId) => {
-        this.updateSelectedProvider();
-        if (credentialId !== this.editingTask?.credentials?.id) {
-          this.form.controls.bucket.patchValue('');
-          this.form.controls.bucket_input.patchValue('');
+      .pipe(
+        startWith(this.form.controls.credentials.value),
+        distinctUntilChanged(),
+        tap((credentialId) => {
+          this.isLoading = Boolean(credentialId);
+          this.updateSelectedProvider(undefined);
+          this.form.controls.folder.disable({ emitEvent: false });
+          this.form.controls.bucket.disable({ emitEvent: false });
+          this.form.controls.bucket_input.disable({ emitEvent: false });
+          if (credentialId !== this.editingTask?.credentials?.id) {
+            this.form.controls.bucket.patchValue('', { emitEvent: false });
+            this.form.controls.bucket_input.patchValue('', { emitEvent: false });
+          }
+        }),
+        switchMap((credentialId) => {
+          if (!credentialId) {
+            return of(undefined);
+          }
+
+          return this.cloudCredentialService.getCloudSyncCredentials().pipe(
+            map((credentials) => credentials.find((credential) => credential.id === credentialId)),
+            catchError((error: unknown) => {
+              console.error(error);
+              return of(undefined);
+            }),
+          );
+        }),
+        untilDestroyed(this),
+      )
+      .subscribe((credential) => {
+        this.isLoading = false;
+        const provider = credential?.provider.type;
+        if (provider !== CloudSyncProviderName.BackblazeB2 && provider !== CloudSyncProviderName.Storj) {
+          if (this.form.controls.credentials.value) {
+            this.form.controls.credentials.setErrors({ providerUnavailable: true });
+          }
+          this.cdr.markForCheck();
+          return;
         }
 
-        this.form.controls.bucket_input.disable();
-
-        if (credentialId) {
-          this.form.controls.folder.enable();
-          if (this.isB2Credential) {
-            this.form.controls.bucket.disable();
-            this.form.controls.bucket_input.enable();
-          } else {
-            this.form.controls.bucket.enable();
-            this.loadBucketOptions(credentialId);
-          }
+        this.updateSelectedProvider(provider);
+        this.form.controls.folder.enable({ emitEvent: false });
+        if (this.isB2Credential) {
+          this.form.controls.bucket_input.enable({ emitEvent: false });
         } else {
-          this.form.controls.folder.disable();
-          this.form.controls.bucket.disable();
+          this.loadBucketOptions(credential.id);
         }
       });
   }
 
-  private updateSelectedProvider(): void {
-    const credentialId = this.form.controls.credentials.value;
-    const provider = this.credentialProviders.get(credentialId)
-      ?? (credentialId === this.editingTask?.credentials.id ? this.editingTask.credentials.provider.type : undefined);
+  private updateSelectedProvider(provider: CloudSyncProviderName | undefined): void {
     this.isB2Credential = provider === CloudSyncProviderName.BackblazeB2;
     const endpoint = this.form.controls.s3_endpoint;
     if (this.isB2Credential) {
@@ -354,7 +368,9 @@ export class CloudBackupFormComponent implements OnInit {
     this.form.controls.bucket.valueChanges
       .pipe(untilDestroyed(this))
       .subscribe((value) => {
-        if (value === newOption) {
+        if (this.isB2Credential) {
+          this.form.controls.bucket_input.enable({ emitEvent: false });
+        } else if (this.form.controls.bucket.enabled && value === newOption) {
           this.form.controls.bucket_input.patchValue('');
           this.form.controls.bucket_input.enable();
         } else {
