@@ -33,6 +33,7 @@ describe('AppsFilterStore', () => {
     description: 'Syncthing is a continuous file synchronization program.',
     last_update: { $date: 1683822035000 },
     name: 'syncthing',
+    train: 'stable',
     recommended: true,
     title: 'Syncthing',
   } as AvailableApp;
@@ -45,6 +46,7 @@ describe('AppsFilterStore', () => {
     home: 'plex.net',
     last_update: { $date: 1683822036000 },
     name: 'plex',
+    train: 'community',
     recommended: false,
     title: 'Plex',
   } as AvailableApp;
@@ -80,6 +82,17 @@ describe('AppsFilterStore', () => {
     expect(spectator.service.state().train).toBe('stable');
     spectator.service.resetFilters();
     expect(spectator.service.state().train).toBeNull();
+  });
+
+  it('keeps only stable apps when an alert supplies a stable train filter', () => {
+    spectator.service.applySearchQuery('');
+    spectator.service.applyTrainFilter('stable');
+    let names: string[] = [];
+    spectator.service.searchedApps$.subscribe((sections) => {
+      names = sections.flatMap((section) => section.apps.map((app) => app.name));
+    });
+    expect(names).toContain('syncthing');
+    expect(names).not.toContain('plex');
   });
 
   it('initializes the correct state', () => {
